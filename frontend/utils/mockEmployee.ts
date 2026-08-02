@@ -1,15 +1,16 @@
 export const mockEmployee = {
-  name: "John Smith",
+  id: "EMP001",
+  displayName: "John Smith",
   email: "john.smith@company.com",
-  employeeId: "EMP10045",
   department: "Finance",
   manager: "David Brown",
-  jobTitle: "Senior Analyst",
+  title: "Senior Financial Analyst",
+  mailboxType: "User Mailbox",
+  accountEnabled: true,
+  mfaEnabled: true,
   licenses: [
     "Microsoft 365 E5",
-    "Power BI Pro"
-  ],
-  mailbox: "User Mailbox",
-  mfa: "Enabled",
-  status: "Active"
+    "Power BI Pro",
+    "Microsoft Teams"
+  ]
 };
