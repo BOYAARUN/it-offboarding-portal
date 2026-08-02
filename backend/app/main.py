@@ -1,11 +1,12 @@
-
-from fastapi.middleware.cors import CORSMiddleware
+from app.models.offboarding import OffboardingRequest
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 import requests
 
 from app.graph.graph_client import get_access_token
 
 app = FastAPI(title="OffBoard Pro API")
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -15,6 +16,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
 
 @app.get("/")
 def home():
@@ -98,7 +100,6 @@ def get_employee(email: str):
         "licenses": licenses,
         "devices": devices
     }
-from fastapi import Body
 
 
 @app.patch("/employee/{email}/disable")
@@ -127,4 +128,71 @@ def disable_account(email: str):
     return {
         "success": True,
         "message": f"{email} has been disabled."
+    }
+
+
+@app.post("/employee/{email}/revoke-sessions")
+def revoke_sessions(email: str):
+    token = get_access_token()
+
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "Content-Type": "application/json",
+    }
+
+    response = requests.post(
+        f"https://graph.microsoft.com/v1.0/users/{email}/revokeSignInSessions",
+        headers=headers,
+    )
+
+    if response.status_code not in [200, 204]:
+        raise HTTPException(
+            status_code=response.status_code,
+            detail=response.json()
+        )
+
+    return {
+        "success": True,
+        "message": f"All sign-in sessions revoked for {email}."
+    }
+@app.post("/offboarding/execute")
+def execute_offboarding(request: OffboardingRequest):
+    token = get_access_token()
+
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "Content-Type": "application/json",
+    }
+
+    base = "https://graph.microsoft.com/v1.0"
+
+    results = []
+
+    if request.disableAccount:
+        response = requests.patch(
+            f"{base}/users/{request.email}",
+            headers=headers,
+            json={"accountEnabled": False},
+        )
+
+        results.append({
+            "action": "Disable Account",
+            "success": response.status_code in [200, 204]
+        })
+
+    if request.revokeSessions:
+        response = requests.post(
+            f"{base}/users/{request.email}/revokeSignInSessions",
+            headers=headers,
+        )
+
+        results.append({
+            "action": "Revoke Sign-in Sessions",
+            "success": response.status_code in [200, 204]
+        })
+
+    return {
+        "success": True,
+        "employee": request.email,
+        "results": results
     }
