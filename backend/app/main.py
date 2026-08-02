@@ -1,17 +1,15 @@
-from app.models.offboarding import OffboardingRequest
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 import requests
 
 from app.graph.graph_client import get_access_token
+from app.models.offboarding import OffboardingRequest
 
 app = FastAPI(title="OffBoard Pro API")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:3000",
-    ],
+    allow_origins=["http://localhost:3000"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -114,9 +112,7 @@ def disable_account(email: str):
     response = requests.patch(
         f"https://graph.microsoft.com/v1.0/users/{email}",
         headers=headers,
-        json={
-            "accountEnabled": False
-        },
+        json={"accountEnabled": False},
     )
 
     if response.status_code not in [200, 204]:
@@ -155,6 +151,8 @@ def revoke_sessions(email: str):
         "success": True,
         "message": f"All sign-in sessions revoked for {email}."
     }
+
+
 @app.post("/offboarding/execute")
 def execute_offboarding(request: OffboardingRequest):
     token = get_access_token()
@@ -168,6 +166,7 @@ def execute_offboarding(request: OffboardingRequest):
 
     results = []
 
+    # Disable Account
     if request.disableAccount:
         response = requests.patch(
             f"{base}/users/{request.email}",
@@ -180,6 +179,7 @@ def execute_offboarding(request: OffboardingRequest):
             "success": response.status_code in [200, 204]
         })
 
+    # Revoke Sessions
     if request.revokeSessions:
         response = requests.post(
             f"{base}/users/{request.email}/revokeSignInSessions",
@@ -189,6 +189,39 @@ def execute_offboarding(request: OffboardingRequest):
         results.append({
             "action": "Revoke Sign-in Sessions",
             "success": response.status_code in [200, 204]
+        })
+
+    # Remove Groups
+    if request.removeGroups:
+
+        groups = requests.get(
+            f"{base}/users/{request.email}/memberOf",
+            headers=headers,
+        ).json()
+
+        removed = 0
+        failed = 0
+
+        for group in groups.get("value", []):
+
+            if group.get("@odata.type") != "#microsoft.graph.group":
+                continue
+
+            response = requests.delete(
+                f"{base}/groups/{group['id']}/members/{request.email}/$ref",
+                headers=headers,
+            )
+
+            if response.status_code == 204:
+                removed += 1
+            else:
+                failed += 1
+
+        results.append({
+            "action": "Remove Groups",
+            "removed": removed,
+            "failed": failed,
+            "success": failed == 0
         })
 
     return {
