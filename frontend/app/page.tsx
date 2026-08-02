@@ -1,59 +1,104 @@
+import Link from "next/link";
+
 export default function Home() {
+  const cards = [
+    { title: "Pending Jobs", value: "12" },
+    { title: "Scheduled Today", value: "5" },
+    { title: "Completed Today", value: "28" },
+    { title: "Failed Jobs", value: "1" },
+  ];
+
   return (
-    <main className="min-h-screen bg-slate-100 flex items-center justify-center p-6">
-      <div className="w-full max-w-2xl bg-white rounded-xl shadow-lg p-8">
+    <div className="min-h-screen bg-slate-100">
 
-        <h1 className="text-3xl font-bold text-center text-blue-700">
-          IT Offboarding Portal
-        </h1>
+      {/* Header */}
 
-        <p className="text-center text-gray-500 mt-2">
-          Microsoft 365 Employee Offboarding
-        </p>
+      <header className="bg-white border-b px-8 py-4 flex justify-between items-center">
 
-        <div className="mt-8">
+        <div>
 
-          <label className="block text-sm font-medium mb-2">
-            Employee Email
-          </label>
+          <h1 className="text-2xl font-bold text-blue-700">
+            OffBoard Pro
+          </h1>
 
-          <input
-            type="email"
-            placeholder="john.smith@company.com"
-            className="w-full border rounded-lg p-3"
-          />
+          <p className="text-sm text-gray-500">
+            Enterprise Microsoft 365 Offboarding Portal
+          </p>
 
         </div>
 
-        <div className="mt-6">
+        <div className="text-right">
 
-          <label className="block font-medium mb-3">
-            Execution
-          </label>
+          <p className="font-semibold">
+            boyaarun
+          </p>
 
-          <div className="space-y-2">
+          <p className="text-sm text-gray-500">
+            AK Labs
+          </p>
 
-            <label className="flex items-center gap-2">
-              <input type="radio" name="run" defaultChecked />
-              Run Immediately
-            </label>
+        </div>
 
-            <label className="flex items-center gap-2">
-              <input type="radio" name="run" />
-              Schedule
-            </label>
+      </header>
+
+      <div className="flex">
+
+        {/* Sidebar */}
+
+        <aside className="w-64 bg-slate-900 text-white min-h-screen p-6">
+
+          <h2 className="font-bold mb-8">
+            Navigation
+          </h2>
+
+          <nav className="space-y-4">
+
+            <Link href="/">Dashboard</Link><br />
+            <Link href="/offboarding">New Offboarding</Link><br />
+            <Link href="/scheduled">Scheduled Jobs</Link><br />
+            <Link href="/history">History</Link><br />
+            <Link href="/reports">Reports</Link><br />
+            <Link href="/settings">Settings</Link>
+
+          </nav>
+
+        </aside>
+
+        {/* Content */}
+
+        <main className="flex-1 p-8">
+
+          <h2 className="text-3xl font-bold mb-8">
+            Dashboard
+          </h2>
+
+          <div className="grid grid-cols-4 gap-6">
+
+            {cards.map((card) => (
+
+              <div
+                key={card.title}
+                className="bg-white rounded-xl shadow p-6"
+              >
+
+                <h3 className="text-gray-500">
+                  {card.title}
+                </h3>
+
+                <p className="text-4xl font-bold mt-3">
+                  {card.value}
+                </p>
+
+              </div>
+
+            ))}
 
           </div>
 
-        </div>
-
-        <button
-          className="w-full mt-8 bg-blue-600 hover:bg-blue-700 text-white rounded-lg py-3 font-semibold"
-        >
-          Continue
-        </button>
+        </main>
 
       </div>
-    </main>
+
+    </div>
   );
 }
