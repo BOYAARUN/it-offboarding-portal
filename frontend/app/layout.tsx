@@ -1,6 +1,7 @@
 import "./globals.css";
 import Sidebar from "@/components/layout/Sidebar";
 import Header from "@/components/layout/Header";
+import AuthSessionProvider from "@/components/auth/SessionProvider";
 
 export const metadata = {
   title: "OffBoard Pro",
@@ -9,29 +10,23 @@ export const metadata = {
 
 export default function RootLayout({
   children,
-}: {
+}: Readonly<{
   children: React.ReactNode;
-}) {
+}>) {
   return (
     <html lang="en">
       <body className="bg-slate-100">
+        <AuthSessionProvider>
+          <div className="flex min-h-screen">
+            <Sidebar />
 
-        <div className="flex">
+            <div className="flex flex-1 flex-col">
+              <Header />
 
-          <Sidebar />
-
-          <div className="flex-1">
-
-            <Header />
-
-            <main className="p-8">
-              {children}
-            </main>
-
+              <main className="flex-1 p-8">{children}</main>
+            </div>
           </div>
-
-        </div>
-
+        </AuthSessionProvider>
       </body>
     </html>
   );

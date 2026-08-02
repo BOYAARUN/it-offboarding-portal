@@ -1,28 +1,38 @@
 "use client";
 
 import { useState } from "react";
-import { mockEmployee } from "@/utils/mockEmployee";
+import axios from "axios";
 
 export default function EmployeeLookup() {
   const [email, setEmail] = useState("");
   const [employee, setEmployee] = useState<any>(null);
+  const [loading, setLoading] = useState(false);
 
-  function lookupEmployee() {
-    if (
-      email.toLowerCase() ===
-      mockEmployee.email.toLowerCase()
-    ) {
-      setEmployee(mockEmployee);
-    } else {
+  async function lookupEmployee() {
+    if (!email) {
+      alert("Please enter an email.");
+      return;
+    }
+
+    try {
+      setLoading(true);
+
+      const response = await axios.get(
+        `http://127.0.0.1:8000/employee/${email}`
+      );
+
+      setEmployee(response.data);
+    } catch (error) {
+      console.error(error);
       alert("Employee not found.");
+    } finally {
+      setLoading(false);
     }
   }
 
   return (
     <div className="space-y-6">
-
       <div className="bg-white rounded-xl shadow p-6">
-
         <label className="font-semibold block mb-2">
           Employee Email
         </label>
@@ -31,78 +41,111 @@ export default function EmployeeLookup() {
           className="border rounded-lg w-full p-3"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          placeholder="john.smith@company.com"
+          placeholder="user@company.com"
         />
 
         <button
           onClick={lookupEmployee}
-          className="mt-5 bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg"
+          disabled={loading}
+          className="mt-5 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 text-white px-6 py-3 rounded-lg"
         >
-          Lookup Employee
+          {loading ? "Searching..." : "Lookup Employee"}
         </button>
-
       </div>
 
       {employee && (
-
         <div className="bg-white rounded-xl shadow p-6">
-
           <h2 className="text-xl font-bold mb-6">
             Employee Information
           </h2>
 
           <div className="grid grid-cols-2 gap-4">
-
             <div>
               <strong>Name</strong>
-              <p>{employee.displayName}</p>
+              <p>{employee.user.displayName}</p>
             </div>
 
             <div>
               <strong>Email</strong>
-              <p>{employee.email}</p>
+              <p>{employee.user.userPrincipalName}</p>
             </div>
 
             <div>
               <strong>Department</strong>
-              <p>{employee.department}</p>
-            </div>
-
-            <div>
-              <strong>Manager</strong>
-              <p>{employee.manager}</p>
+              <p>{employee.user.department || "-"}</p>
             </div>
 
             <div>
               <strong>Job Title</strong>
-              <p>{employee.title}</p>
+              <p>{employee.user.jobTitle || "-"}</p>
             </div>
 
             <div>
-              <strong>Mailbox</strong>
-              <p>{employee.mailboxType}</p>
+              <strong>Office</strong>
+              <p>{employee.user.officeLocation || "-"}</p>
             </div>
 
+            <div>
+              <strong>Mobile</strong>
+              <p>{employee.user.mobilePhone || "-"}</p>
+            </div>
           </div>
 
-          <div className="mt-6">
+          <div className="mt-8">
+            <h3 className="font-semibold text-lg mb-2">
+              Groups
+            </h3>
 
-            <strong>Licenses</strong>
-
-            <ul className="list-disc ml-6 mt-2">
-
-              {employee.licenses.map((license: string) => (
-                <li key={license}>{license}</li>
-              ))}
-
+            <ul className="list-disc ml-6">
+              {employee.groups.value?.length ? (
+                employee.groups.value.map((group: any) => (
+                  <li key={group.id}>
+                    {group.displayName}
+                  </li>
+                ))
+              ) : (
+                <li>No groups found.</li>
+              )}
             </ul>
-
           </div>
 
+          <div className="mt-8">
+            <h3 className="font-semibold text-lg mb-2">
+              Licenses
+            </h3>
+
+            <ul className="list-disc ml-6">
+              {employee.licenses.value?.length ? (
+                employee.licenses.value.map((license: any, index: number) => (
+                  <li key={index}>
+                    {license.skuPartNumber}
+                  </li>
+                ))
+              ) : (
+                <li>No licenses assigned.</li>
+              )}
+            </ul>
+          </div>
+
+          <div className="mt-8">
+            <h3 className="font-semibold text-lg mb-2">
+              Devices
+            </h3>
+
+            <ul className="list-disc ml-6">
+              {employee.devices.value?.length ? (
+                employee.devices.value.map((device: any) => (
+                  <li key={device.id}>
+                    {device.displayName}
+                  </li>
+                ))
+              ) : (
+                <li>No registered devices.</li>
+              )}
+            </ul>
+          </div>
         </div>
-
       )}
-
     </div>
   );
 }
